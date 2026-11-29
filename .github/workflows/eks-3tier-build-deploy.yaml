@@ -28,10 +28,10 @@ jobs:
         services:
           - name: frontend
             path: 'Kubernetes-world/3-tier-app/src/frontend'
-            ecr_repo: 'august-3tier-frontend'
+            ecr_repo: 'augk8s26-frontend'
           - name: backend
             path: 'Kubernetes-world/3-tier-app/src/backend'
-            ecr_repo: 'august-3tier-backend'
+            ecr_repo: 'augk8s26-backend'
 
     steps:
       - name: Checkout code

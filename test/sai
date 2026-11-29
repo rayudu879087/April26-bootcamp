@@ -1,0 +1,97 @@
+name: EKS 3 tier build and deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Kubernetes-world/3-tier-app/**'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_ACCOUNT_ID: 593400911874
+  AWS_ROLE_ARN: arn:aws:iam::593400911874:role/aws-github-oidc-aug26
+
+  # EKS_CLUSTER_NAME: my-eks-cluster
+  # ECR_REPO_FRONTEND: august-3tier-frontend
+  # ECR_REPO_BACKEND: august-3tier-backend
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    strategy:
+      matrix:
+        services:
+          - name: frontend
+            path: 'Kubernetes-world/3-tier-app/src/frontend'
+            ecr_repo: 'august-3tier-frontend'
+          - name: backend
+            path: 'Kubernetes-world/3-tier-app/src/backend'
+            ecr_repo: 'august-3tier-backend'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      
+      
+      
+      - name: aws creds with oidc
+        uses: aws-actions/configure-aws-credeentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          # role-to-assume: arn:aws:iam::593400911874:role/aws-github-oidc-april26
+          # aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          # aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}    #ap-south-1   #${{ secrets.AWS_REGION }
+
+      - name: ecr_login
+        run: |
+          aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.AWS_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com
+
+      # use github cache to cache docker layers
+      - name: Build and Push ${{ matrix.services }}
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            -t ${{ matrix.services.ecr_repo }}:${{ github.sha }} \
+            --cache-from type=registry,ref=${{ matrix.services.ecr_repo }}:buildcache \
+            --cache-to type=registry,ref=${{ matrix.services.ecr_repo }}:buildcache,mode=max,image-manifest=true,oci-mediatypes=true \
+            --push ${{ matrix.services.path }} 
+
+
+
+        # docker buildx build --platform linux/amd64  -t ${{matrix.ecr_repo}}:${{github.sha }} ${{ matrix.path}} .
+        # docker push ${{matrix.ecr_repo}}:${{github.sha }}
+
+
+
+
+      # - name: Set up Terraform
+      #   uses: hashicorp/setup-terraform@v2
+      #   with:
+      #     terraform_version: 1.6.7
+
+      # - name: Terraform Init
+      #   run: terraform init
+
+      # - name: Terraform Plan
+      #   run: terraform plan
+
+      # - name: Terraform Apply
+      #   run: terraform apply -auto-approve
+
+      # - name: Configure kubectl
+      #   run: |
+      #     aws eks update-kubeconfig --region ap-south-1 --name my-eks-cluster
+
+      # - name: Deploy to EKS
+      #   run: |
+      #     kubectl apply -f k8s-101/deployment.yaml
+      #     kubectl apply -f k8s-101/service.yaml
