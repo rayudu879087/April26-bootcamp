@@ -1,0 +1,19 @@
+terraform {
+  required_version = "= 1.15.1"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
+
+terraform {
+    backend "s3" {
+        bucket = "state-bucket-87938124108790"
+        key = "augk8s26/oidc/terraform.tfstate"
+        region = "ap-south-1"
+        use_lockfile = true 
+    }
+}
