@@ -40,16 +40,20 @@ jobs:
       - name: setup Docker Buildx
         uses: docker/setup-buildx-action@v4
       
-      
-      
-      - name: aws creds with oidc
-        uses: aws-actions/configure-aws-credentials@v3
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
-          # role-to-assume: arn:aws:iam::593400911874:role/aws-github-oidc-april26
-          # aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          # aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}    #ap-south-1   #${{ secrets.AWS_REGION }
+          aws-region: ${{ env.AWS_REGION }}
+      
+      # - name: aws creds with oidc
+      #   uses: aws-actions/configure-aws-credentials@v3
+      #   with:
+      #     role-to-assume: ${{ env.AWS_ROLE_ARN }}
+      #     # role-to-assume: arn:aws:iam::593400911874:role/aws-github-oidc-april26
+      #     # aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      #     # aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      #     aws-region: ${{ env.AWS_REGION }}    #ap-south-1   #${{ secrets.AWS_REGION }
 
       - name: ecr_login
         run: |
