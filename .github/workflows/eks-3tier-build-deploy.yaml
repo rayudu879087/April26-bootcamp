@@ -43,7 +43,7 @@ jobs:
       
       
       - name: aws creds with oidc
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v3
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           # role-to-assume: arn:aws:iam::593400911874:role/aws-github-oidc-april26
